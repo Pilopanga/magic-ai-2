@@ -199,3 +199,11 @@ Para revisar una jugada en un video, abrir material y desplegar «Asociar una ju
 al video». Preparar un registro, completar sólo observaciones comprobables y guardar.
 Es un editor JSON preliminar; guarda evidencia sin aprobar enseñanzas ni entrenar.
 El comentario y el resultado posterior no forman parte del estado previo.
+
+
+## Fase 2: partidas comentadas
+
+En **Estudiar videos → Abrir material → Revisar decisiones comentadas** está el editor
+guiado: estado previo, consulta de Qwen3 8B, revelación y revisión humana. No requiere
+editar JSON. [Instrucciones, límites y primera sesión](docs/PHASE2.md).
+Las candidatas no se aprueban automáticamente y los archivos reales no se publican.

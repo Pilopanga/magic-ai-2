@@ -1,6 +1,6 @@
 # Estado real del proyecto
 
-Actualizado: 18 de octubre de 2026. Prototipo local de Fase 1, sin aprendizaje
+Actualizado: 18 de octubre de 2026. Prototipo local con revisión guiada de Fase 2, sin aprendizaje
 competitivo demostrado y sin entrenamiento de parámetros.
 
 ## Operativo y comprobado
@@ -73,3 +73,15 @@ Ocho ejercicios nuevos: A sin recuperación 8/8 acciones esperadas; B con recupe
 competitivo demostrado. Medianas de respuestas aceptadas: 0,945 / 1,381 segundos.
 Citas válidas por ID no garantizan pertinencia. Persisten explicaciones con falsa
 incertidumbre y limitaciones léxicas. Ver MEMORY_EVALUATION.md; no hubo fine-tuning.
+
+
+## Fase 2 — flujo guiado operativo
+
+Sesiones de video con estado previo revisado, consulta textual a Qwen3 8B sin ASR ni
+resultado, revelación explícita y aprobación/rechazo persistente. Sesión local de
+18 candidatas preparada; todas pendientes de revisión humana. Video de 43:11 y
+652 segmentos preservados. 41 tests con las integraciones optativas reales pasaron.
+El editor no requiere JSON; el registro JSON anterior continúa disponible como
+herramienta avanzada. Detección de comentarios y alertas de nombres siguen siendo
+preliminares. Reconocimiento MTGO, optimalidad de las jugadas y aprendizaje competitivo
+no están validados. Ver [PHASE2.md](PHASE2.md).

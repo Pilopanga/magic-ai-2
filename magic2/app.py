@@ -167,3 +167,33 @@ def save_reconstruction(id,value:reconstruction.Reconstruction):
 def reconstructions(id):
  store.get("source",id)
  return [r for r in store.all("reconstruction") if r["source_id"]==id]
+
+
+from . import study
+@app.post("/api/source/{id}/study-session")
+def prepare_study(id,options:study.Prepare):return study.prepare(store,id,options)
+@app.get("/api/source/{id}/study-session")
+def read_study(id):
+ store.get("source",id)
+ session=next((x for x in store.all("study_session") if x["source_id"]==id),None)
+ return {"session":session,"cases":[study.public_case(store.get("study_case",cid)) for cid in session["case_ids"]] if session else []}
+@app.get("/api/source/{id}/transcript-audit")
+def audit_transcript(id):return study.transcript_audit(store,id)
+@app.get("/api/study/{id}")
+def read_case(id):
+ case=study.public_case(store.get("study_case",id))
+ if case.get("analysis_id"):
+  decision=store.get("decision",case["analysis_id"])
+  case["analysis"]={k:decision.get(k) for k in ("answer","uncertainty","model","seconds","human_exposed_to_future")}
+ return case
+@app.put("/api/study/{id}/prior")
+def edit_prior(id,prior:study.Prior):return study.public_case(study.save_prior(store,id,prior))
+@app.post("/api/study/{id}/analyze")
+def analyze_case(id):
+ try:return study.analyze(store,id,llm.ask)
+ except ValueError:raise
+ except Exception as exc:raise HTTPException(503,"Análisis local no disponible: "+str(exc)[:300])
+@app.post("/api/study/{id}/reveal")
+def reveal_case(id):return study.public_case(study.reveal(store,id))
+@app.post("/api/study/{id}/review")
+def review_case(id,value:study.Review):return study.public_case(study.review(store,id,value))

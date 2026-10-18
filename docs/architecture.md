@@ -49,3 +49,12 @@ sin CORS abierto. Archivos subidos con nombre aleatorio y hash, sin rutas arbitr
 No autenticación multiusuario; servicio exclusivamente loopback. Puntuaciones no son RL.
 Los IDs seleccionados se validan contra alternativas aportadas; hasta integrar XMage
 esas alternativas humanas NO son legalidad autoritativa.
+
+
+## Revisión guiada (Fase 2)
+
+`magic2/study.py` conserva sesiones, candidatas, revisiones previas y vínculos a
+decisiones/enseñanzas. `static/study.js` ofrece el editor sin JSON. Los endpoints
+`/api/study/{id}/prior`, `/analyze`, `/reveal` y `/review` separan las etapas.
+La inferencia usa una lista explícita de campos previos y excluye la familia de la
+fuente; no incorpora transcripciones ni fotogramas posteriores. Ver PHASE2.md.

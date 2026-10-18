@@ -175,3 +175,41 @@ def test_real_qwen_browser_correction(browser_app,monkeypatch):
  expect(p.locator('#notice')).to_contain_text('Respuesta guardada',timeout=160000)
  assert lesson['id'] in [l['id'] for l in s.all('decision')[0]['retrieved']]
  assert not errors
+
+
+@pytest.mark.parametrize("live",[False,pytest.param(True,marks=pytest.mark.skipif(not os.environ.get("MAGIC2_REAL_LLM"),reason="Opt-in real Qwen guided flow"))])
+def test_guided_video_review(browser_app,monkeypatch,live):
+ from playwright.sync_api import expect
+ from magic2 import study
+ p,s,clip,c,errors=browser_app
+ if live:monkeypatch.setattr(mod.llm,'ask',REAL_ASK)
+ import shutil
+ target=s.path.parent/'uploads'/'qa.mp4';shutil.copyfile(clip,target)
+ src=s.put('source',{'title':'Sesión QA, no partida','file':'qa.mp4','width':320,'duration':2,'sha256':'qa','split':'train','deck_version':'rally-axe-v1','status':'ready'})
+ t=s.put('transcript',{'segments':[{'start':.7,'end':1.5,'text':'I think we should attack SECRET_FUTURE'}]})
+ s.patch('source',src['id'],{'transcript_id':t['id']})
+ session=study.prepare(s,src['id'],study.Prepare(windows=[study.Window(start=.7,end=1.5)]))
+ p.goto(p.url+'?study='+src['id'])
+ expect(p.locator('#studyeditor')).to_be_visible()
+ p.locator('[data-case]').click();expect(p.locator('#originalcomment')).not_to_be_visible()
+ expect(p.locator('#revealcase')).to_be_disabled()
+ f=p.locator('#priorform')
+ f.locator('[name=frame_time]').fill('0.3')
+ f.locator('[name=before]').fill('Fotograma técnico, sin mesa de Magic')
+ f.locator('[name=unknown]').fill('Todo estado de juego')
+ f.locator('[name=reviewer]').fill('QA')
+ f.locator('[name=frame_confirmed]').check()
+ f.locator('button.primary').click();expect(p.locator('#studyerror')).to_contain_text('Análisis guardado',timeout=160000)
+ decision=s.all('decision')[0];assert 'SECRET_FUTURE' not in decision['question']
+ p.locator('#revealcase').click();expect(p.locator('#originalcomment')).to_contain_text('SECRET_FUTURE')
+ r=p.locator('#reviewform');r.locator('[name=interpretation]').fill('No inventar estado')
+ r.locator('[name=status]').select_option('approved');r.locator('button.primary').click()
+ expect(p.locator('#studyerror')).to_contain_text('Revisión guardada')
+ assert s.all('lesson')[0]['applicability']=='guide_only'
+ p.reload();p.locator('[data-case]').click();expect(r.locator('[name=status]')).to_have_value('approved')
+ r.locator('[name=status]').select_option('rejected');r.locator('button.primary').click();expect(p.locator('#studyerror')).to_contain_text('Revisión guardada')
+ assert len(s.all('lesson'))==1 and s.all('lesson')[0]['status']=='rejected'
+ p.set_viewport_size({'width':390,'height':844})
+ assert p.locator('#studyeditor').evaluate('e=>e.scrollWidth<=e.clientWidth')
+ p.locator('#closestudy').click();expect(p.locator('#studyeditor')).not_to_be_visible()
+ assert not errors
