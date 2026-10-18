@@ -58,7 +58,8 @@ async def upload(file:UploadFile=File(...),authorized:bool=Form(...),title:str=F
     size+=len(chunk)
     if size>4*1024**3:raise ValueError("Límite de archivo: 4 GB")
     f.write(chunk);digest.update(chunk)
-  facts=media.probe(path)
+  try: facts=media.probe(path)
+  except media.av.error.FFmpegError as exc: raise ValueError("No se pudo leer el archivo multimedia; comprobar formato y contenido") from exc
   for s in store.all("source"):
    if s.get("sha256")==digest.hexdigest():raise ValueError("Material duplicado: usar su fuente original, sin dividirlo entre conjuntos")
   return store.put("source",{"title":title[:200],"kind":"local_media","status":"ready","split":split,"deck_version":DECK["version"],"file":name,"sha256":digest.hexdigest(),"bytes":size,"authorized_by_user":True,"reference_id":reference_id or None,**facts})
@@ -79,6 +80,9 @@ def transcript(id,segments:list[dict]):
 @app.get("/api/source/{id}/transcript")
 def read_transcript(id):
  s=store.get("source",id);return store.get("transcript",s["transcript_id"]) if s.get("transcript_id") else {"segments":[]}
+def start_transcription(job_id):
+ return subprocess.Popen([sys.executable,"-m","magic2.media",job_id],cwd=ROOT,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+
 @app.post("/api/source/{id}/transcribe")
 def transcribe(id):
  source=store.get("source",id)
@@ -88,7 +92,7 @@ def transcribe(id):
  with job_lock:
   if any(j["status"] in ("running","paused","cancel_requested","committing") for j in store.all("job")):raise ValueError("Ya hay una transcripción activa")
   job=store.put("job",{"source_id":id,"status":"running","progress_seconds":0})
-  subprocess.Popen([sys.executable,"-m","magic2.media",job["id"]],cwd=ROOT,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+  start_transcription(job["id"])
  return job
 @app.post("/api/job/{id}/{action}")
 def job_control(id,action:str):
@@ -152,3 +156,14 @@ def consult(id,options:Consult):
  question="Analizá este estado previo revisado. Señalá alternativas y datos faltantes sin inventar un menú legal.\n"+json.dumps(before,ensure_ascii=False)
  result=ask(Query(question=question,source_id=lesson["source_id"],model=options.model))
  return store.patch("decision",result["id"],{"origin_lesson_id":id,"origin_lesson_updated":lesson["updated"],"consultation":"pre_decision_only"})
+
+
+from . import reconstruction
+@app.post("/api/source/{id}/reconstructions")
+def save_reconstruction(id,value:reconstruction.Reconstruction):
+ return reconstruction.save(store,id,value)
+
+@app.get("/api/source/{id}/reconstructions")
+def reconstructions(id):
+ store.get("source",id)
+ return [r for r in store.all("reconstruction") if r["source_id"]==id]

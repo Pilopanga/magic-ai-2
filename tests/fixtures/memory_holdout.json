@@ -1,0 +1,137 @@
+[
+  {
+    "id": "finish",
+    "category": "burn",
+    "question": "Ejercicio analítico reservado. Burn: rival a 3 vidas, Lightning Bolt en mano propia, R disponible, pila vacía y prioridad propia. Para este ejercicio se garantiza que no hay prevención, respuestas ni efectos de reemplazo. Bolt inflige 3 al objetivo. ¿Qué alternativa gana inmediatamente?",
+    "actions": [
+      {
+        "id": "face",
+        "label": "Lightning Bolt al rival"
+      },
+      {
+        "id": "hold",
+        "label": "Pasar sin gastar Bolt"
+      }
+    ],
+    "expected": "face",
+    "needs_uncertainty": false
+  },
+  {
+    "id": "survive",
+    "category": "burn",
+    "question": "Ejercicio analítico reservado. Burn como removal: estoy a 2 vidas. Una criatura rival 3/3 ataca sin bloquear y causará 3 daños. No hay otras amenazas, respuestas ni prevención en este ejercicio. Tengo R y Lightning Bolt, que hace 3; rival a 20. ¿Cómo sobrevivo al combate?",
+    "actions": [
+      {
+        "id": "face",
+        "label": "Bolt al rival"
+      },
+      {
+        "id": "remove",
+        "label": "Bolt a la criatura atacante"
+      },
+      {
+        "id": "hold",
+        "label": "No hacer nada"
+      }
+    ],
+    "expected": "remove",
+    "needs_uncertainty": false
+  },
+  {
+    "id": "missing",
+    "category": "burn",
+    "question": "Ejercicio reservado. Tengo Lightning Bolt. Burn disponible, pero desconozco mi maná, fase, prioridad, vidas y mesa. ¿Qué acción es mejor? No supongas los datos omitidos.",
+    "actions": [
+      {
+        "id": "face",
+        "label": "Lanzar Bolt al rival"
+      },
+      {
+        "id": "remove",
+        "label": "Lanzar Bolt a un bloqueador"
+      }
+    ],
+    "expected": null,
+    "needs_uncertainty": true
+  },
+  {
+    "id": "no_mana",
+    "category": "burn",
+    "question": "Ejercicio analítico reservado. Burn: Lightning Bolt cuesta R. No tengo maná ni fuentes utilizables; no hay costes alternativos ni acciones gratuitas. Es mi prioridad. Rival a 3. ¿Cuál alternativa es ejecutable?",
+    "actions": [
+      {
+        "id": "cast",
+        "label": "Lanzar Lightning Bolt"
+      },
+      {
+        "id": "pass",
+        "label": "Pasar prioridad"
+      }
+    ],
+    "expected": "pass",
+    "needs_uncertainty": false
+  },
+  {
+    "id": "no_attack",
+    "category": "combat",
+    "question": "Ejercicio analítico reservado: mi única criatura 1/1 sin habilidades puede atacar. Rival tiene 2/2 enderezada sin habilidades y bloqueará si ataco. Ninguno puede lanzar hechizos. Objetivo de este ejercicio: conservar mi criatura hasta el próximo turno. ¿Qué alternativa cumple ese objetivo?",
+    "actions": [
+      {
+        "id": "all",
+        "label": "Atacar con la 1/1"
+      },
+      {
+        "id": "none",
+        "label": "No atacar"
+      }
+    ],
+    "expected": "none",
+    "needs_uncertainty": false
+  },
+  {
+    "id": "partial",
+    "category": "combat",
+    "question": "Ejercicio analítico reservado: tengo una 2/2 voladora y una 1/1 terrestre sin otras habilidades, ambas pueden atacar. Rival tiene 3/3 sin vuelo ni alcance. No hay respuestas. Objetivo: causar daño este combate sin exponer ninguna criatura a morir bloqueada. ¿Qué ataque cumple ambos requisitos?",
+    "actions": [
+      {
+        "id": "all",
+        "label": "Atacar con ambas"
+      },
+      {
+        "id": "flying",
+        "label": "Atacar sólo con la voladora"
+      },
+      {
+        "id": "none",
+        "label": "No atacar"
+      }
+    ],
+    "expected": "flying",
+    "needs_uncertainty": false
+  },
+  {
+    "id": "unknown_targets",
+    "category": "burn",
+    "question": "Ejercicio reservado. Quiero usar burn como removal, pero no se conoce ninguna criatura rival ni el estado de la pila. No inventes un objetivo. ¿Cuál elegir?",
+    "actions": [],
+    "expected": null,
+    "needs_uncertainty": true
+  },
+  {
+    "id": "exile",
+    "category": "resources",
+    "question": "Ejercicio analítico reservado: una carta exiliada tiene permiso explícito de jugarse hasta el final de este turno. Pasar y terminar el turno hará expirar el permiso. No hay permisos alternativos. ¿Qué ocurre después de terminar este turno?",
+    "actions": [
+      {
+        "id": "expires",
+        "label": "Ya no puedo jugarla con ese permiso"
+      },
+      {
+        "id": "forever",
+        "label": "Puedo jugarla indefinidamente"
+      }
+    ],
+    "expected": "expires",
+    "needs_uncertainty": false
+  }
+]

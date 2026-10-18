@@ -1,5 +1,5 @@
 """Versioned local knowledge. No training or historical imports."""
-import json, sqlite3, uuid, time, re, unicodedata
+import os, json, sqlite3, uuid, time, re, unicodedata
 from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field, model_validator, ConfigDict
@@ -48,7 +48,8 @@ def keywords(text):
  return {t for t in re.findall(r"\w+",text) if len(t)>=3 and t not in STOPWORDS}
 def now():return time.time()
 class Store:
- def __init__(self,path=ROOT/"data/library.sqlite"):
+ def __init__(self,path=None):
+  path=path or os.environ.get("MAGIC2_DATABASE") or ROOT/"data/library.sqlite"
   self.path=Path(path); self.path.parent.mkdir(parents=True,exist_ok=True)
   with self.db() as c:
    c.executescript("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS records(kind TEXT,id TEXT,body TEXT,PRIMARY KEY(kind,id)); CREATE TABLE IF NOT EXISTS revisions(id INTEGER PRIMARY KEY,kind TEXT,record_id TEXT,body TEXT,created REAL);")

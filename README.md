@@ -121,6 +121,12 @@ Los enlaces YouTube se guardan como referencias: **no hay descargador de YouTube
 
 ## Ejecutar tests
 
+Instalar las dependencias de desarrollo y Chromium una vez:
+
+    .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+    .\.venv\Scripts\python.exe -m playwright install chromium
+
+
     .\.venv\Scripts\python.exe -m pytest -q
 
 Los tests automatizados no necesitan pesos LLM ni conexión de inferencia.
@@ -170,3 +176,26 @@ Un enlace privado sólo será legible desde ChatGPT si su conexión GitHub tiene
 
 Estado real: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 Detalles: [arquitectura](docs/architecture.md), [investigación](docs/research.md).
+
+
+## Revisión de interfaz y memoria (octubre 2026)
+
+[Informe de controles y capturas](docs/AUDIT_FOLLOWUP.md) ·
+[Diagnóstico A/B de Qwen3 8B](docs/MEMORY_EVALUATION.md).
+
+La suite normal usa proveedores sustitutos, HTTP real y base temporal. Para incluir
+el recorrido de corrección con Qwen3 8B real, iniciar Ollama y ejecutar en PowerShell:
+
+    $env:MAGIC2_REAL_LLM='1'
+    .\.venv\Scripts\python.exe -m pytest -q
+    Remove-Item Env:MAGIC2_REAL_LLM
+
+Las capturas de tests normalmente quedan en el directorio temporal. Para regenerar
+las capturas QA publicables: definir MAGIC2_SCREENSHOTS como la ruta absoluta a
+`docs/screenshots` antes de ejecutar `tests/test_browser.py`. Revisarlas antes de subir.
+No son capturas de la biblioteca del usuario.
+
+Para revisar una jugada en un video, abrir material y desplegar «Asociar una jugada
+al video». Preparar un registro, completar sólo observaciones comprobables y guardar.
+Es un editor JSON preliminar; guarda evidencia sin aprobar enseñanzas ni entrenar.
+El comentario y el resultado posterior no forman parte del estado previo.

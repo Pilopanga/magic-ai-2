@@ -20,7 +20,8 @@ def audit():
    problems.append((name,"excluded_file"))
   content=subprocess.check_output(["git","show",":"+name]);total+=len(content);count+=1
   if len(content)>1024*1024:problems.append((name,"file_over_1MiB"))
-  if b"\0" in content:problems.append((name,"binary_file"))
+  reviewed_png=path.parent==PurePosixPath("docs/screenshots") and path.suffix==".png" and content.startswith(b"\x89PNG\r\n\x1a\n")
+  if b"\0" in content and not reviewed_png:problems.append((name,"binary_file"))
   for rule,pattern in PATTERNS.items():
    if re.search(pattern,content):problems.append((name,rule))
  for name,rule in problems:print(f"REVIEW {name}: {rule}")

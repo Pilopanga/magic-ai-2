@@ -14,3 +14,6 @@ CREATE TABLE IF NOT EXISTS revisions (
     body TEXT,
     created REAL
 );
+
+-- kind=reconstruction stores the validated Reconstruction JSON plus source hash,
+-- split and manual_unverified status. No new table or destructive migration.

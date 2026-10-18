@@ -15,8 +15,10 @@ competitivo demostrado y sin entrenamiento de parámetros.
 - Consulta del estado previo con exclusión de datos posteriores y de la misma
   familia de material. Las correcciones no pueden escapar a la partición reservada.
 - Inicio/parada Windows. Servicios sólo loopback.
-- 29 tests automatizados antes de preparar GitHub; ver ejecución actual para
-  verificaciones adicionales. La auditoría de publicación no es un test de estrategia.
+- Auditoría posterior: 34 tests pasaron incluyendo navegador y Qwen3 8B real.
+  Sin MAGIC2_REAL_LLM, la prueba real queda omitida. Ver AUDIT_FOLLOWUP.md.
+- Correcciones del historial vinculadas al ID real, con prueba de recuperación posterior.
+- Registro manual temporal de video con separación explícita de información posterior.
 
 ## Prototipos: no confundir con capacidades verificadas
 
@@ -51,8 +53,8 @@ No hay exportador SFT/DPO automático ni migraciones versionadas.
 - Las etiquetas Ollama pueden cambiar; registrar el digest para experimentos.
 - El instalador de un clon requiere descargas iniciales. No se prueba entrenamiento
   CUDA/QLoRA por haber comprobado inferencia CUDA.
-- Importar magic2.app inicializa la base local; los tests de API usan una base
-  temporal para sus casos, pero la inicialización puede crear la base de arranque.
+- Importar magic2.app inicializa la base configurada. La suite ahora configura una
+  base temporal antes de importar, sin inicializar la biblioteca del usuario.
 - No hay autenticación multiusuario: no exponer a la red.
 - Los informes históricos mencionan artefactos locales excluidos del repositorio.
 
@@ -62,3 +64,12 @@ Una partida propia/autorizada de 10–20 minutos, 10–20 decisiones revisadas y
 partida completa reservada. Comparar modelos con/sin memoria, medir abstención,
 alternativas aceptables, pertinencia de citas y latencia. Integrar después un
 menú real de XMage con rutas aisladas del repositorio histórico.
+
+
+## Resultado de recuperación posterior a auditoría
+
+Ocho ejercicios nuevos: A sin recuperación 8/8 acciones esperadas; B con recuperación
+7/8 y un rechazo por ID inválido. Una sola orientación aprobada, sin beneficio
+competitivo demostrado. Medianas de respuestas aceptadas: 0,945 / 1,381 segundos.
+Citas válidas por ID no garantizan pertinencia. Persisten explicaciones con falsa
+incertidumbre y limitaciones léxicas. Ver MEMORY_EVALUATION.md; no hubo fine-tuning.
