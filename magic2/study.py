@@ -77,6 +77,7 @@ class Prior(BaseModel):
  before:str=Field(min_length=1,max_length=6000)
  unknown:str=Field(min_length=1,max_length=3000)
  reviewer:str=Field(min_length=1,max_length=100)
+ visual_proposal_id:str|None=None
  frame_confirmed:bool=False
  @model_validator(mode="after")
  def valid(self):
@@ -87,6 +88,10 @@ class Prior(BaseModel):
 def save_prior(store,id,prior):
  case=store.get("study_case",id)
  if prior.timestamp>case["candidate_start"]:raise ValueError("El corte previo no puede avanzar dentro del comentario candidato")
+ if prior.visual_proposal_id:
+  visual=store.get("temporal_analysis",prior.visual_proposal_id)
+  if visual["case_id"]!=id or visual["side"]!="prior" or visual["cutoff"]!=prior.timestamp:raise ValueError("La propuesta visual no corresponde a esta ventana previa")
+  store.put("temporal_human_review",{"case_id":id,"visual_id":visual["id"],"reviewer":prior.reviewer,"confirmed":prior.frame_confirmed,"changed_text_fields":[k for k in ("before","unknown") if getattr(prior,k)!=visual["draft"][k]],"reviewed_before":prior.before,"reviewed_unknown":prior.unknown,"metric_scope":"text edits, not card accuracy"})
  return store.patch("study_case",id,{"prior":prior.model_dump(),"prior_revision":case["prior_revision"]+1,"analysis_id":None})
 
 def analyze(store,id,ask):

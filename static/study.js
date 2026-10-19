@@ -22,9 +22,10 @@ async function loadCase(id){
  if(c.revealed){$('#originalcomment').textContent=c.commentary_segments.map(x=>clockLabel(x.start)+'–'+clockLabel(x.end)+': '+x.text).join('\n');$('#cardflags').textContent=c.card_name_flags.length?'Nombres a revisar (sugerencias, no reemplazos): '+c.card_name_flags.map(x=>x.heard+' → '+x.suggestion).join('; '):'Sin alertas de nombres conocidas; esto no garantiza exactitud.';
  $('#studyplayer').src='/api/source/'+studySource.id+'/media';$('#studyplayer').currentTime=c.candidate_start;
  fillForm($('#reviewform'),{after_time:c.candidate_end,source_deck_note:c.source_deck_note,reviewer:c.prior.reviewer,...c.review});showAfter();}
+ if(typeof loadVisualHistory==='function')await loadVisualHistory(c);
  $('#studycase').scrollIntoView();
 }
-function priorValues(){const f=$('#priorform'),d=Object.fromEntries(new FormData(f));d.timestamp=Number(d.timestamp);d.frame_time=Number(d.frame_time);d.frame_confirmed=f.elements.frame_confirmed.checked;return d}
+function priorValues(){const f=$('#priorform'),d=Object.fromEntries(new FormData(f));d.visual_proposal_id=d.visual_proposal_id||null;d.timestamp=Number(d.timestamp);d.frame_time=Number(d.frame_time);d.frame_confirmed=f.elements.frame_confirmed.checked;return d}
 async function savePrior(){await api('study/'+currentCase.id+'/prior','PUT',priorValues())}
 function showAfter(){const t=Number($('#reviewform [name=after_time]').value);if(!Number.isFinite(t)||t<currentCase.prior.timestamp||t>studySource.duration)throw Error('Tiempo posterior fuera del video.');$('#afterimage').src=frameUrl(t)}
 $('#studylaunch').onclick=e=>studyBusy(e.target,()=>openStudy(selected));
@@ -34,7 +35,7 @@ $('#previewprior').onclick=e=>studyBusy(e.target,async()=>showPrior());
 $('#previewafter').onclick=e=>studyBusy(e.target,async()=>showAfter());
 $('#saveprior').onclick=e=>studyBusy(e.target,async()=>{await savePrior();await loadCase(currentCase.id);$('#studyerror').textContent='Borrador guardado. Volvé a consultar si cambiaste el estado.'});
 $('#priorform').onsubmit=e=>{e.preventDefault();studyBusy(e.submitter,async()=>{await savePrior();$('#studyerror').textContent='Consultando Qwen3 8B sólo con el estado previo…';await api('study/'+currentCase.id+'/analyze','POST',{});await loadCase(currentCase.id);$('#studyerror').textContent='Análisis guardado. Ahora podés revelar el comentario.'})};
-$('#revealcase').onclick=e=>studyBusy(e.target,async()=>{await api('study/'+currentCase.id+'/reveal','POST',{});await loadCase(currentCase.id)});
+$('#revealcase').onclick=e=>studyBusy(e.target,async()=>{await api('study/'+currentCase.id+'/reveal','POST',{});await loadCase(currentCase.id);if(typeof startVisual==='function')await startVisual('post')});
 $('#replaycomment').onclick=e=>studyBusy(e.target,async()=>{const v=$('#studyplayer');v.currentTime=currentCase.candidate_start;await v.play()});
 $('#studyplayer').ontimeupdate=()=>{if(currentCase&&$('#studyplayer').currentTime>=currentCase.candidate_end)$('#studyplayer').pause()};
 $('#reviewform').onsubmit=e=>{e.preventDefault();studyBusy(e.submitter,async()=>{const d=Object.fromEntries(new FormData(e.target));d.after_time=Number(d.after_time);d.applicability_confirmed=e.target.elements.applicability_confirmed.checked;await api('study/'+currentCase.id+'/review','POST',d);await refresh();await loadCase(currentCase.id);$('#studyerror').textContent='Revisión guardada con procedencia y partición. Sólo aprobadas y aplicables se recuperan; no se entrenaron parámetros.';const b=document.querySelector('[data-case="'+currentCase.id+'"]');if(b)b.textContent=clockLabel(currentCase.candidate_start)+' · '+(statusNames[currentCase.status]||currentCase.status)})};

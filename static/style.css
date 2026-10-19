@@ -7,3 +7,5 @@
 #studyeditor{width:min(1100px,96vw)}#studylist{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#studyeditor img,#studyplayer{width:100%;margin-top:12px}#prioranswer,#originalcomment{white-space:pre-wrap;line-height:1.6;padding:16px;background:#edf2e7}#studyerror:not(:empty),#cardflags:not(:empty){padding:12px;background:#fff0d6}#studyeditor .check input{width:16px}
 
 #studylist{max-height:220px;overflow:auto;padding:4px}#priorfull{display:inline-block;margin:8px}
+
+.visualframes{display:flex;gap:10px;overflow:auto}.visualframes a{min-width:150px;max-width:250px}.visualframes img{height:auto}#visualprogress:not(:empty){padding:12px;background:#fff0d6}#visualprior ul,#visualpost ul{padding-left:18px}

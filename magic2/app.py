@@ -197,3 +197,33 @@ def analyze_case(id):
 def reveal_case(id):return study.public_case(study.reveal(store,id))
 @app.post("/api/study/{id}/review")
 def review_case(id,value:study.Review):return study.public_case(study.review(store,id,value))
+
+
+from . import temporal
+# A restart cannot resume an in-process inference; preserve its record as interrupted.
+for visual_job in store.all("temporal_job"):
+ if visual_job["status"]=="running":store.patch("temporal_job",visual_job["id"],{"status":"interrupted","error":"Servidor reiniciado; volver a analizar sin borrar resultados previos"})
+@app.post("/api/study/{id}/visual")
+def start_visual(id,options:temporal.Options):return temporal.launch(store,id,options)
+@app.get("/api/visual-job/{id}")
+def visual_job_status(id):return store.get("temporal_job",id)
+def allowed_visual(id):
+ result=store.get("temporal_analysis",id);case=store.get("study_case",result["case_id"])
+ if result["side"]=="post" and not case["revealed"]:raise ValueError("Revelar la jugada antes de leer su análisis posterior")
+ return result
+@app.get("/api/visual/{id}")
+def visual_result(id):return allowed_visual(id)
+@app.get("/api/study/{id}/visual")
+def visual_history(id):
+ case=store.get("study_case",id)
+ return [{"id":r["id"],"side":r["side"],"seconds":r["seconds"],"cutoff":r["cutoff"],"prior_revision":r["prior_revision"]} for r in store.all("temporal_analysis") if r["case_id"]==id and (r["side"]=="prior" or case["revealed"])]
+@app.get("/api/visual/{id}/frame/{index}")
+def visual_frame(id,index:int,region:str="full_native"):
+ result=allowed_visual(id)
+ if not 0<=index<len(result["frames"]):raise ValueError("Fotograma inexistente")
+ source=store.get("source",result["source_id"]);f=result["frames"][index]
+ actual,img=temporal.preceding_frame(ROOT/"uploads"/source["file"],f["timestamp"])
+ views=temporal.images_for([{"frame_id":index,"timestamp":actual,"image":img}])
+ view=next((x for x in views if x["region"]==region),None)
+ if not view:raise ValueError("Región inválida")
+ return Response(view["bytes"],media_type="image/jpeg")

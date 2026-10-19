@@ -22,6 +22,7 @@ def browser_app(tmp_path,monkeypatch):
  monkeypatch.setattr(mod,"ROOT",tmp_path);monkeypatch.setattr(media,"ROOT",tmp_path)
  # No Whisper worker starts. Job control still uses the real persistence API.
  monkeypatch.setattr(mod,"start_transcription",lambda *a,**k:None)
+ monkeypatch.setattr(mod.temporal,"launch",lambda *a,**k:{"id":"test-visual","status":"error","error":"Proveedor visual de prueba no configurado"})
  def fake(question,actions,lessons,model):
   if question=="FAIL":raise ValueError("Proveedor de prueba no disponible")
   return {"answer":"Respuesta de prueba; no es una evaluación de Qwen.","action_id":actions[0]["id"] if actions else None,"uncertainty":["Estado no verificado"],"lesson_ids":[x["id"] for x in lessons],"seconds":.1,"tokens_per_second":10,"model":model}
@@ -212,4 +213,44 @@ def test_guided_video_review(browser_app,monkeypatch,live):
  p.set_viewport_size({'width':390,'height':844})
  assert p.locator('#studyeditor').evaluate('e=>e.scrollWidth<=e.clientWidth')
  p.locator('#closestudy').click();expect(p.locator('#studyeditor')).not_to_be_visible()
+ assert not errors
+
+
+def test_visual_draft_browser_review(browser_app,monkeypatch):
+ from playwright.sync_api import expect
+ from magic2 import study,temporal
+ import shutil
+ p,s,clip,_,errors=browser_app
+ shutil.copyfile(clip,s.path.parent/'uploads'/'visual.mp4')
+ src=s.put('source',{'title':'Visual QA','file':'visual.mp4','width':320,'duration':2,'sha256':'qa','split':'train'})
+ t=s.put('transcript',{'segments':[{'start':.7,'end':1.5,'text':'SECRET_FUTURE'}]})
+ s.patch('source',src['id'],{'transcript_id':t['id']})
+ session=study.prepare(s,src['id'],study.Prepare(windows=[study.Window(start=.7,end=1.5)]))
+ cid=session['case_ids'][0]
+ def fake_launch(store,id,options):
+  snap=temporal.Snapshot(frame_id=0,own_life=20).model_dump()
+  r=store.put('temporal_analysis',{'case_id':id,'source_id':src['id'],'side':'prior','cutoff':.7,'prior_revision':0,'seconds':.1,'method':'test','frames':[{'frame_id':0,'timestamp':.3}], 'reading':{'snapshots':[snap],'changes':[],'unknown':['Test, not recognition']},'draft':{'before':'Propuesta de prueba','unknown':'Mesa desconocida','frame_time':.3}})
+  return {'id':'done','status':'completed','result_id':r['id']}
+ monkeypatch.setattr(mod.temporal,'launch',fake_launch)
+ p.goto(p.url+'?study='+src['id']);p.locator('[data-case]').click()
+ p.locator('#autovideo').click()
+ f=p.locator('#priorform')
+ expect(f.locator('[name=before]')).to_have_value('Propuesta de prueba')
+ expect(f.locator('[name=frame_confirmed]')).not_to_be_checked()
+ expect(p.locator('#revealcase')).to_be_disabled()
+ f.locator('[name=before]').fill('Corrección humana de prueba')
+ f.locator('[name=reviewer]').fill('QA');f.locator('[name=frame_confirmed]').check()
+ f.locator('button.primary').click()
+ expect(p.locator('#studyerror')).to_contain_text('Análisis guardado')
+ assert 'SECRET_FUTURE' not in s.all('decision')[0]['question']
+ review=s.all('temporal_human_review')[0]
+ assert review['confirmed'] and review['changed_text_fields']==['before']
+ # Re-analysis must not overwrite a corrected observation.
+ p.locator('#autovideo').click()
+ expect(f.locator('[name=before]')).to_have_value('Corrección humana de prueba')
+ for width in (1280,390):
+  p.set_viewport_size({'width':width,'height':900})
+  assert p.locator('#studyeditor').evaluate('e=>e.scrollWidth<=e.clientWidth')
+  shots=ROOT/'reports'/'temporal-ui';shots.mkdir(parents=True,exist_ok=True)
+  p.locator('#studyeditor').screenshot(path=str(shots/('visual-'+str(width)+'.png')))
  assert not errors

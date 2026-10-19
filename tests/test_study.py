@@ -72,3 +72,11 @@ def test_family_exclusion_and_revision_race(sample):
   return {'answer':'x','uncertainty':[],'model':model,'seconds':0,'lesson_ids':[]}
  with pytest.raises(ValueError,match='cambió'):study.analyze(s,id,racing)
  assert s.get('study_case',id)['analysis_id'] is None
+
+
+def test_visual_provenance_rejects_other_window(sample):
+ s,src,session=sample;cid=session['case_ids'][0]
+ r=s.put('temporal_analysis',{'case_id':cid,'side':'post','cutoff':10})
+ prior=study.Prior(timestamp=10,frame_time=8,before='Reviewed',unknown='Unknown',reviewer='QA',visual_proposal_id=r['id'])
+ with pytest.raises(ValueError,match='ventana previa'):study.save_prior(s,cid,prior)
+ assert not s.all('temporal_human_review')

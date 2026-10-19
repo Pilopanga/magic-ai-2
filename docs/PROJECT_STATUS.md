@@ -85,3 +85,12 @@ El editor no requiere JSON; el registro JSON anterior continúa disponible como
 herramienta avanzada. Detección de comentarios y alertas de nombres siguen siendo
 preliminares. Reconocimiento MTGO, optimalidad de las jugadas y aprendizaje competitivo
 no están validados. Ver [PHASE2.md](PHASE2.md).
+
+## Visión temporal — prototipo integrado
+
+Lectura cronológica local, borrador editable, historial de propuestas y correcciones,
+separación previa/posterior y pruebas Chromium implementadas. Copia 1080p preservada
+como fuente separada: 504 segmentos, 18 candidatas con las mismas ventanas. La copia
+360p y sus 652 segmentos no se reemplazaron. Reconocimiento de mano mejor en el primer
+caso inspeccionado; campo, acciones y precisión global siguen sin validar. No hay
+enseñanzas automáticamente aprobadas ni entrenamiento. Ver TEMPORAL_VISION.md.

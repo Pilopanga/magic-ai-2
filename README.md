@@ -207,3 +207,10 @@ En **Estudiar videos → Abrir material → Revisar decisiones comentadas** est�
 guiado: estado previo, consulta de Qwen3 8B, revelación y revisión humana. No requiere
 editar JSON. [Instrucciones, límites y primera sesión](docs/PHASE2.md).
 Las candidatas no se aprueban automáticamente y los archivos reales no se publican.
+
+## Visión temporal del video
+
+El editor guiado incorpora **Analizar video automáticamente** con Qwen3.5 4B local.
+Prepara propuestas editables; requiere revisar omisiones y errores antes de Qwen3 8B.
+Instalar dependencias del lock (incluye Pillow) y obtener el catálogo con
+`scripts/fetch_card_names.py`. [Uso, pruebas y límites](docs/TEMPORAL_VISION.md).
